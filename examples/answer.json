@@ -1,0 +1,24 @@
+{
+  "status": "answer",
+  "operands": [
+    {
+      "name": "liabilities",
+      "value": "4500.00",
+      "unit": "万元",
+      "period": "2024年12月31日",
+      "scope": "合并",
+      "source_id": "P002L005"
+    },
+    {
+      "name": "assets",
+      "value": "12000.00",
+      "unit": "万元",
+      "period": "2024年12月31日",
+      "scope": "合并",
+      "source_id": "P002L004"
+    }
+  ],
+  "answer": "37.50",
+  "unit": "%",
+  "reason": "合并资产负债表的第一列是2024年末，负债合计4500.00万元，资产总计12000.00万元。"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "insufficient",
+  "operands": [],
+  "answer": null,
+  "unit": "%",
+  "reason": "节选只有合并利润表，缺少母公司2024年度营业收入和净利润。"
+}

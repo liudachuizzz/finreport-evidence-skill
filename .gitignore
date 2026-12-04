@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+/evidence.json
+/parent-evidence.json
+/messages.json
+/my-answer.json
