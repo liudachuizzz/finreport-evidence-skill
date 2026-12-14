@@ -6,6 +6,16 @@
 
 方法先用公式拆出“经营现金流量净额”和“净利润”两个科目，分别查找合并现金流量表和合并利润表。命中科目行后，程序补入表头、单位和上下文，让答题者可以区分本年与上年、合并与母公司。最终的每笔操作数都要能指回一行直接载有该金额的原文。
 
+## 新增方法 E · 按公式检查缺项并补读
+
+同一道题需要营业收入和经营现金流。初筛只找到了收入，现金流的科目名被金额隔成了两段。E 会在模型答题前检查公式需要的各项证据，回到原文补入漏掉的行。原方法 C 保持默认行为，启用 E 时给 `retrieve` 加上 `--repair 任务代码`。
+
+```shell
+python scripts/finreport.py retrieve --report examples/wrapped.pages.json --question "合并口径，2025年经营活动产生的现金流量净额占营业收入的百分比？" --repair CFO_REVENUE --output evidence.json
+```
+
+在 24 家新公司的 144 道同类题中，E 在 12 题补入原文，核验复算后答对 142 题，C 答对 137 题，全文答对 144 题。E 比全文少用 99.22% 的输入 token。[断行示例、对照实验与适用范围](references/repair.md) · [新公司逐题结果](references/ace-results.csv) · [补读代码](scripts/repair_selection.py)
+
 ## 运行第一个示例
 
 准备 Python 3.10 或更新版本。在终端运行以下命令。示例使用虚构的三页财报，只需 Python 标准库，无需模型账号。

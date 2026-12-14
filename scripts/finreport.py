@@ -8,6 +8,7 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from answer_guard import FIELDS, validate_and_compute
+from repair_selection import repair
 from scope_retrieval import Report
 
 
@@ -36,6 +37,27 @@ def read_report(path):
             raise ValueError('分页 JSON 应包含顶层字段 "pages"。')
         pages = payload["pages"]
     return Report(pages)
+
+
+def select_evidence(report, question, budget=2048, repair_task=None):
+    """Keep the historical C output unchanged unless E is explicitly requested."""
+    result = report.retrieve(question, budget)
+    if repair_task is None:
+        return result
+    if repair_task not in FIELDS:
+        raise ValueError("补读任务须为六种支持的公式之一。")
+    initial = result["lines"]
+    lines, actions = repair(report, {"question": question, "task": repair_task}, initial)
+    result.update(
+        method="strong_scope_repair",
+        repair_task=repair_task,
+        initial_source_characters=result["source_characters"],
+        source_characters=sum(len(row["text"]) + 1 for row in lines),
+        added_rows=len(lines) - len(initial),
+        actions=actions,
+        lines=lines,
+    )
+    return result
 
 
 def read_evidence(path):
@@ -115,6 +137,9 @@ def main():
     retrieve.add_argument(
         "--budget", type=int, default=2048, help="证据字符预算，默认 2048，含每行换行"
     )
+    retrieve.add_argument(
+        "--repair", choices=sorted(FIELDS), help="启用 E，按指定公式补读缺项，补读后可超过首轮预算"
+    )
     prompt = commands.add_parser("prompt", help="从证据生成模型消息 JSON")
     verify = commands.add_parser("verify", help="核验答卷的两项引用并按公式复算")
     verify.add_argument(
@@ -142,9 +167,13 @@ def main():
         if args.output and any(args.output.resolve() == p.resolve() for p in inputs):
             raise ValueError("输出路径与输入文件相同，请为输出指定独立文件。")
         if args.command == "retrieve":
-            result = read_report(args.report).retrieve(args.question, args.budget)
+            result = select_evidence(
+                read_report(args.report), args.question, args.budget, args.repair
+            )
         else:
             evidence = read_evidence(args.evidence)
+            if evidence.get("repair_task", args.task) != args.task:
+                raise ValueError("任务与补读所用的公式不一致，请核对 --task 和 --repair。")
             if args.command == "prompt":
                 result = answer_messages(evidence, args.task)
             else:
