@@ -5,7 +5,7 @@
 ## 合并口径的资产负债率
 
 ```shell
-python scripts/finreport.py retrieve --report examples/report.pages.json --question "请按合并口径计算2024年末资产负债率。" --output evidence.json
+python scripts/finreport.py retrieve --report examples/report.pages.json --question "请按合并口径计算2024年末资产负债率。" --repair C_DEBT --output evidence.json
 python scripts/finreport.py verify --evidence evidence.json --task C_DEBT --answer examples/answer.json
 ```
 
@@ -13,11 +13,20 @@ python scripts/finreport.py verify --evidence evidence.json --task C_DEBT --answ
 
 第一条命令选择证据。第二条读取已填写的[示例答卷](answer.json)，核对金额是否出现在引用行，再用两个操作数重算结果。换成自己的报告时，先核对表头的期间、口径和单位，再填写答卷。
 
-## 母公司净利率为什么应当拒答
+## 同一报告的母公司资产负债率
 
 ```shell
-python scripts/finreport.py retrieve --report examples/report.pages.json --question "请按母公司口径计算2024年度净利润占营业收入的百分比。" --output parent-evidence.json
-python scripts/finreport.py verify --evidence parent-evidence.json --task NET_MARGIN --answer examples/insufficient.json
+python scripts/finreport.py retrieve --report examples/report.pages.json --question "请按母公司口径计算2024年末资产负债率。" --repair C_DEBT --output parent-evidence.json
+python scripts/finreport.py verify --evidence parent-evidence.json --task C_DEBT --answer examples/parent.answer.json
+```
+
+第 1 页的母公司负债合计 2,000.00 万元，资产总计 8,000.00 万元，资产负债率为 **25.00%**。两个结果的差异来自报表主体。
+
+## 为什么算不出母公司净利率
+
+```shell
+python scripts/finreport.py retrieve --report examples/report.pages.json --question "请按母公司口径计算2024年度净利润占营业收入的百分比。" --repair NET_MARGIN --output parent-margin.json
+python scripts/finreport.py verify --evidence parent-margin.json --task NET_MARGIN --answer examples/insufficient.json
 ```
 
 本例的 `scope_fallback` 为 `true`，表示检索器扩大了查找范围。第 3 页的 9,000.00 和 1,350.00 万元来自合并利润表。该页的“归属于母公司股东的净利润”仍属于合并报表。节选里缺少母公司自己的利润表，两个操作数均无出处，因而[示例答卷](insufficient.json)填写 `insufficient`。换一个报告时，需要重新判断回退结果中的证据能否支撑回答。

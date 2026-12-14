@@ -3,5 +3,6 @@ __pycache__/
 .venv/
 /evidence.json
 /parent-evidence.json
+/parent-margin.json
 /messages.json
 /my-answer.json

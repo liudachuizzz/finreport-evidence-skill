@@ -1,0 +1,24 @@
+{
+  "status": "answer",
+  "operands": [
+    {
+      "name": "liabilities",
+      "value": "2000.00",
+      "unit": "万元",
+      "period": "2024年12月31日",
+      "scope": "母公司",
+      "source_id": "P001L006"
+    },
+    {
+      "name": "assets",
+      "value": "8000.00",
+      "unit": "万元",
+      "period": "2024年12月31日",
+      "scope": "母公司",
+      "source_id": "P001L005"
+    }
+  ],
+  "answer": "25.00",
+  "unit": "%",
+  "reason": "母公司资产负债表第一列为2024年末，负债合计2000.00万元，资产总计8000.00万元。"
+}

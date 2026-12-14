@@ -7,12 +7,28 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from finreport import answer_messages, read_report, select_evidence
+from answer_guard import validate_and_compute
+from finreport import answer_messages, read_json, read_report, select_evidence
 from repair_selection import matches, repair
 from scope_retrieval import Report
 
 
 class RepairTest(unittest.TestCase):
+    def test_same_report_different_entities(self):
+        report = read_report(ROOT / "examples/report.pages.json")
+        for scope, filename, expected in (
+            ("合并", "answer.json", "37.50"),
+            ("母公司", "parent.answer.json", "25.00"),
+        ):
+            with self.subTest(scope=scope):
+                q = f"请按{scope}口径计算2024年末资产负债率。"
+                lines = select_evidence(report, q, repair_task="C_DEBT")["lines"]
+                task = {"question": q, "task": "C_DEBT", "unit": "%"}
+                answer = read_json(ROOT / "examples" / filename)
+                self.assertEqual(validate_and_compute(task, lines, answer)["answer"], expected)
+                answer["operands"][0]["source_id"] = answer["operands"][1]["source_id"]
+                self.assertEqual(validate_and_compute(task, lines, answer)["status"], "insufficient")
+
     def test_wrapped_label_missed_even_with_unlimited_budget(self):
         report = read_report(ROOT / "examples/wrapped.pages.json")
         q = "合并口径，2025年经营活动产生的现金流量净额占营业收入的百分比？"

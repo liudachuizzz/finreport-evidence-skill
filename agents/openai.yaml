@@ -1,0 +1,4 @@
+interface:
+  display_name: "财报取数与复算"
+  short_description: "从中文财报提取原数、核对口径和单位，复算常用指标并标出页码"
+  default_prompt: "请用 $finreport-evidence-skill 计算这份年报期末的合并资产负债率，列出两笔原数、单位、计算过程和 PDF 页码。"
